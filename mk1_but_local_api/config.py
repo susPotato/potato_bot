@@ -1,0 +1,2 @@
+# GEMINI_API_KEY = "AIzaSyD6VYtXdm06sVp1G8oNv9jMw9Q_elh9L9M"
+LOCAL_LLM_URL = "http://127.0.0.1:1234/v1"
