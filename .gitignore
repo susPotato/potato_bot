@@ -1,0 +1,19 @@
+# Secrets
+# config.py excluded lines removed per user request for private repo
+
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+simulation_logs/
+*.log
