@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "potato_bot",
+			"path": ".."
+		},
+		{
+			"name": "potato_test",
+			"path": "../../stt_workbench/potato_test"
+		}
+	],
+	"settings": {}
+}

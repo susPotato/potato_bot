@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ロボットとの対話に関するアンケート</title>
+    <style>
+        /* --- CSS Design --- */
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            font-size: 14px;
+            color: #666;
+            background: #fff;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Sections */
+        .section-card {
+            background: var(--card-bg);
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid var(--primary-color);
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .instruction {
+            font-size: 14px;
+            margin-bottom: 20px;
+            color: #555;
+            background-color: #eef4fc;
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+        /* Questions */
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* Input Styles */
+        .options-wrapper {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 15px;
+            background: #f9f9f9;
+            border-radius: 20px;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+
+        .radio-label:hover {
+            background: #e0e0e0;
+        }
+
+        input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        /* Scale Labels for Likert */
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #357abd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>ロボットとの対話に関する事後アンケート</h1>
+            <div class="description">
+                <p>本日は実験にご協力いただきありがとうございます。以下の質問にお答えください。回答は統計的に処理され、個人の特定に使用されることはありません。</p>
+            </div>
+        </header>
+
+        <form id="experimentForm">
+
+            <div class="section-card">
+                <h2>セクション 1: あなたの現在の気持ちについて</h2>
+                <div class="instruction">
+                    以下の記述が、<strong>「今のあなた」</strong>にあてはまると思う場合には「はい」、あてはまらないと思う場合には「いいえ」を選択してください。
+                </div>
+
+                <div id="gses-container"></div>
+            </div>
+
+            <div class="section-card">
+                <h2>セクション 2: あなた自身について</h2>
+                <div class="instruction">
+                    以下の記述が、あなた自身にどの程度あてはまるかお答えください。
+                </div>
+                <div class="scale-labels" style="max-width: 400px; margin-bottom:10px;">
+                    <span>1: 強くそう思わない</span>
+                    <span>4: 強くそう思う</span>
+                </div>
+
+                <div id="rses-container"></div>
+            </div>
+
+            <div class="section-card">
+                <h2>セクション 3: 会話の話題について</h2>
+                <div class="instruction">
+                    もし、<strong>先ほど会話したロボットともう一度話すとしたら</strong>、以下の話題についてあなたのことをどの程度詳しく話したいと思いますか？
+                    <br>（1: 何も話さない 〜 7: 十分に詳しく話す）
+                </div>
+
+                <div id="niwa-container"></div>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="submitSurvey()">回答を送信する</button>
+        </form>
+    </div>
+
+    <script>
+        /* --- Data Definitions from Uploaded Papers --- */
+
+        [cite_start]// 1. General Self-Efficacy Scale (GSES) - Sakano & Tohjo (1986) [cite: 81, 206]
+        const gsesItems = [
+            "1. 何か仕事をするときは、自信を持ってやるほうである",
+            "2. 過去に犯した失敗や嫌な経験を思いだして、暗い気持ちになることがよくある",
+            "3. 友人より優れた能力がある",
+            "4. 仕事を終えた後、失敗したと感じることのほうが多い",
+            "5. 人と比べて心配性なほうである",
+            "6. 何かを決めるとき、迷わずに決定するほうである",
+            "7. 何かをするとき、うまくゆかないのではないかと不安になることが多い",
+            "8. ひっこみじあんなほうだと思う",
+            "9. 人より記憶力がよいほうである",
+            "10. 結果の見通しがつかない仕事でも、積極的に取り組んでゆくほうだと思う",
+            "11. どうやったらよいか決心がつかずに仕事にとりかかれないことがよくある",
+            "12. 友人よりも特に優れた知識を持っている分野がある",
+            "13. どんなことでも積極的にこなすほうである",
+            "14. 小さな失敗でも人よりずっと気にするほうである",
+            "15. 積極的に活動するのは、苦手なほうである",
+            "16. 世の中に貢献できる力があると思う"
+        ];
+
+        [cite_start]// 2. Rosenberg Self-Esteem Scale (RSES-J) - Mimura & Griffiths (2007) [cite: 338]
+        const rsesItems = [
+            "1. 私は、自分自身にだいたい満足している",
+            "2. 時々、自分はまったくダメだと思うことがある",
+            "3. 私にはけっこう長所があると感じている",
+            "4. 私は、他の大半の人と同じく らいに物事がこなせる",
+            "5. 私には誇れるものが大してないと感じる",
+            "6. 時々、自分は役に立たないと強く感じることがある",
+            "7. 自分は少なくとも他の人と同じくらい価値のある人間だと感じている",
+            "8. 自分のことをもう少し尊敬出来たらいいと思う",
+            "9. よく、私は落ちこぼれだと思ってしまう",
+            "10. 私は、自分のことを前向きに考えている"
+        ];
+
+        [cite_start]// 3. Self-Disclosure Scale - Niwa & Maruno (2010) [cite: 722, 734, 742]
+        // Selected representative items for Levels I - IV
+        const niwaItems = [
+            { level: "I (Hobby)", text: "最近夢中になっていること" },
+            { level: "I (Hobby)", text: "休日の過ごし方" },
+            { level: "II (Hardship)", text: "困難な状況を乗りこえるために頑張ってきたこと" },
+            { level: "II (Hardship)", text: "つらい経験をどのように乗りこえてきたかということ" },
+            { level: "III (Weakness)", text: "「少しダメだな」と前から思っているところ（時間にルーズ、など）" },
+            { level: "III (Weakness)", text: "直さなければならないと思っているが、なかなか直らないささいな欠点" },
+            { level: "IV (Negative)", text: "自分の性格のすごく嫌いなところ（人の成功を素直に喜べない、など）" },
+            { level: "IV (Negative)", text: "自分の能力についてひどく気にやんでいること" }
+        ];
+
+        /* --- Rendering Functions --- */
+
+        function renderGSES() {
+            const container = document.getElementById('gses-container');
+            gsesItems.forEach((text, index) => {
+                const html = `
+                <div class="question-block">
+                    <span class="question-text">${text}</span>
+                    <div class="options-wrapper">
+                        <label class="radio-label"><input type="radio" name="gses_${index}" value="1"> はい (Yes)</label>
+                        <label class="radio-label"><input type="radio" name="gses_${index}" value="0"> いいえ (No)</label>
+                    </div>
+                </div>
+            `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderRSES() {
+            const container = document.getElementById('rses-container');
+            rsesItems.forEach((text, index) => {
+                const html = `
+                <div class="question-block">
+                    <span class="question-text">${text}</span>
+                    <div class="options-wrapper">
+                        <label class="radio-label"><input type="radio" name="rses_${index}" value="1"> 1</label>
+                        <label class="radio-label"><input type="radio" name="rses_${index}" value="2"> 2</label>
+                        <label class="radio-label"><input type="radio" name="rses_${index}" value="3"> 3</label>
+                        <label class="radio-label"><input type="radio" name="rses_${index}" value="4"> 4</label>
+                    </div>
+                </div>
+            `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderNiwa() {
+            const container = document.getElementById('niwa-container');
+            niwaItems.forEach((item, index) => {
+                // Generate 1-7 scale options
+                let optionsHtml = '';
+                for (let i = 1; i <= 7; i++) {
+                    optionsHtml += `<label class="radio-label" style="padding: 5px 10px;"><input type="radio" name="niwa_${index}" value="${i}"> ${i}</label>`;
+                }
+
+                const html = `
+                <div class="question-block">
+                    <span class="question-text" style="font-size:12px; color:#888;">[Level: ${item.level}]</span>
+                    <span class="question-text">${item.text}</span>
+                    <div class="options-wrapper" style="gap: 5px;">
+                        ${optionsHtml}
+                    </div>
+                    <div class="scale-labels">
+                        <span>1 (話さない)</span>
+                        <span>7 (詳しく話す)</span>
+                    </div>
+                </div>
+            `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        /* --- Data Collection --- */
+        function submitSurvey() {
+            const formData = new FormData(document.getElementById('experimentForm'));
+            const data = {};
+
+            // Simple collection for demo purposes
+            for (const [key, value] of formData.entries()) {
+                data[key] = value;
+            }
+
+            // Output to console (You would send this to your server/CSV in real life)
+            console.log("Survey Data:", JSON.stringify(data, null, 2));
+            alert("Thank you! Data captured in Console (F12).\n\nありがとうございます！回答が記録されました。");
+        }
+
+        // Initialize
+        renderGSES();
+        renderRSES();
+        renderNiwa();
+
+    </script>
+
+</body>
+
+</html>

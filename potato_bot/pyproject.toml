@@ -1,0 +1,37 @@
+[project]
+name = "potato-bot-api"
+version = "0.1.0"
+description = "Potato Bot MK1 API with STT"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=3.0.0",
+    "google-genai>=0.1.0",
+    "faster-whisper>=1.0.0",
+    "numpy>=1.26.0",
+    "pyaudio>=0.2.14",
+    "torch>=2.5.0",
+    "torchaudio>=2.5.0",
+    "colorama>=0.4.6",
+    "rich>=13.0.0",
+    "huggingface-hub==0.36.0",
+    "pydantic>=2.0.0",
+    "sentence-transformers>=2.0.0",
+    "fast-bunkai",
+    "transformers",
+    "sounddevice",
+    "ollama",
+]
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchaudio = [
+  { index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
